@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ShopApplication {
+
     public static void main(String[] args) {
         ProductRepository productRepo = new InMemoryProductRepository();
         CatalogService catalog = new CatalogService(productRepo);
@@ -31,9 +32,18 @@ public class ShopApplication {
             int choice = input.readInt("Ваш выбор: ");
 
             switch (choice) {
-                case 1 -> showAll(catalog);
-                case 2 -> search(catalog, input);
-                case 3 -> filterByPrice(catalog, input);
+                case 1 -> printResults(catalog.getProducts(), "Все товары");
+                case 2 -> {
+                    String keyword = input.readString("Введите ключевое слово: ");
+                    List<Product> results = catalog.search(keyword);
+                    printResults(results, "Результаты поиска");
+                }
+                case 3 -> {
+                    BigDecimal min = input.readBigDecimal("Мин. цена (Enter — без ограничения): ", true);
+                    BigDecimal max = input.readBigDecimal("Макс. цена (Enter — без ограничения): ", true);
+                    List<Product> results = catalog.filterByPrice(min, max);
+                    printResults(results, "Фильтр по цене");
+                }
                 case 4 -> {
                     long id = input.readLong("ID товара: ");
                     int rating = input.readInt("Оценка (1–5): ");
@@ -49,31 +59,13 @@ public class ShopApplication {
         }
     }
 
-    private static void showAll(CatalogService catalog) {
-        System.out.println("\n--- Все товары ---");
-        catalog.getProducts().forEach(System.out::println);
-    }
-
-    private static void search(CatalogService catalog, InputHandler input) {
-        String keyword = input.readString("Введите ключевое слово: ");
-        List<Product> results = catalog.search(keyword);
-        System.out.println("\n--- Результаты поиска ---");
-        if (results.isEmpty()) {
+    // DRY
+    private static void printResults(List<Product> products, String title) {
+        System.out.println("\n--- " + title + " ---");
+        if (products.isEmpty()) {
             System.out.println("Ничего не найдено.");
         } else {
-            results.forEach(System.out::println);
-        }
-    }
-
-    private static void filterByPrice(CatalogService catalog, InputHandler input) {
-        BigDecimal min = input.readBigDecimal("Мин. цена (Enter — без ограничения): ", true);
-        BigDecimal max = input.readBigDecimal("Макс. цена (Enter — без ограничения): ", true);
-        List<Product> results = catalog.filterByPrice(min, max);
-        System.out.println("\n--- Фильтр по цене ---");
-        if (results.isEmpty()) {
-            System.out.println("Ничего не найдено.");
-        } else {
-            results.forEach(System.out::println);
+            products.forEach(System.out::println);
         }
     }
 }
