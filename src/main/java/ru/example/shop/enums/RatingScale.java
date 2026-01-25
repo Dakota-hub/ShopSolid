@@ -15,13 +15,16 @@ public enum RatingScale {
         return value;
     }
 
+    public static final int MIN_RATING = 1;
+    public static final int MAX_RATING = 5;
+    
     public static boolean isValid(int rating) {
-        return rating >= ONE.value && rating <= FIVE.value;
+        return rating >= MIN_RATING && rating <= MAX_RATING;
     }
 
     public static BigDecimal toBigDecimal(int rating) {
         if (!isValid(rating)) {
-            throw new IllegalArgumentException("Оценка должна быть от 1 до 5");
+            throw new IllegalArgumentException("Оценка должна быть от " + MIN_RATING + "  до " + MAX_RATING);
         }
         return new BigDecimal(rating);
     }
